@@ -4,7 +4,7 @@ export type FormattingPresetId = "standard-class-based";
 
 export type PreviewViewport = "desktop" | "mobile";
 
-export type OutputTab = "preview" | "html" | "source" | "css";
+export type OutputTab = "preview" | "html" | "css";
 
 export type WarningSeverity = "info" | "warning" | "error";
 
@@ -64,9 +64,4 @@ export interface FormattingPreset {
   tableClass: string;
   tableWrapperClass: string;
   sharedCss: string;
-  // Extensible class slots for future versions (blockquote, callout)
-  futureClasses: Array<{
-    className: string;
-    purpose: string;
-  }>;
 }

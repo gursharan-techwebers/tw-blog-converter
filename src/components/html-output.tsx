@@ -17,11 +17,11 @@ export function HtmlOutput({ html }: HtmlOutputProps) {
   }, [html]);
 
   return (
-    <div>
-      <p className="m-0 bg-[#E3F1EC] px-[18px] py-[11px] text-[14px] text-[#10302F]">
-        In WordPress, switch the post to the code editor and paste this there.{" "}
-        <span className="rounded-[3px] bg-[#BFE3D6] px-[5px] py-px">
-          Shaded tags
+    <>
+      <p className="m-0 flex-none px-[clamp(14px,1.6vw,24px)] pt-1 text-[#55555F]">
+        Paste this into the WordPress code editor.{" "}
+        <span className="rounded-[4px] bg-[#D5F2E3] px-1.5 py-0.5 text-[#16161A]">
+          Highlighted tags
         </span>{" "}
         were added for tables.
       </p>
@@ -29,20 +29,21 @@ export function HtmlOutput({ html }: HtmlOutputProps) {
         tabIndex={0}
         role="region"
         aria-label="Clean HTML"
-        className="box-border h-[505px] overflow-auto whitespace-pre-wrap break-words bg-white p-[18px] font-mono text-[13.5px] leading-[1.75] [overflow-wrap:anywhere]"
+        className="pane-scroll code-text px-[clamp(14px,1.6vw,24px)] pb-8 pt-3.5 text-[14px]"
       >
         {tokens.map((token, idx) => (
           <span
             key={idx}
+            className={token.isTableClass ? "rounded-[4px]" : undefined}
             style={{
-              color: token.isTag ? "#0B5F5B" : "#10302F",
-              background: token.isTableClass ? "#BFE3D6" : "transparent",
+              color: token.isTag ? "#067A57" : "#16161A",
+              background: token.isTableClass ? "#D5F2E3" : "transparent",
             }}
           >
             {token.text}
           </span>
         ))}
       </div>
-    </div>
+    </>
   );
 }

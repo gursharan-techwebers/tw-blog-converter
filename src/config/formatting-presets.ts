@@ -34,10 +34,6 @@ export const FORMATTING_PRESETS: Record<FormattingPresetId, FormattingPreset> = 
     tableClass: "blog-content-table",
     tableWrapperClass: "blog-content-table-wrapper",
     sharedCss: SHARED_TABLE_CSS,
-    futureClasses: [
-      { className: ".blog-content-quote", purpose: "Custom blockquote appearance" },
-      { className: ".blog-content-callout", purpose: "Reusable callout styling" },
-    ],
   },
 };
 

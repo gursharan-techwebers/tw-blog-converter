@@ -133,21 +133,21 @@ export function buildPreviewSrcDoc(sanitizedHtml: string, sharedCss: string): st
     margin: 0;
     padding: 0;
     background: #ffffff;
-    color: #1f2928;
-    font-family: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #26262c;
+    font-family: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 17px;
-    line-height: 1.65;
+    line-height: 1.7;
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
   body {
-    padding: clamp(20px, 3.5vw, 44px) clamp(18px, 4.5vw, 56px);
+    padding: 0 2px 16px;
   }
   h1, h2, h3, h4, h5, h6 {
-    color: #10302f;
-    line-height: 1.25;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    color: #16161a;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     margin: 28px 0 12px;
   }
   h1:first-child, h2:first-child, h3:first-child, h4:first-child, p:first-child {
@@ -163,29 +163,29 @@ export function buildPreviewSrcDoc(sanitizedHtml: string, sharedCss: string): st
   ul, ol { margin: 0 0 16px; padding-left: 1.5em; }
   li { margin: 0.35em 0; }
   li > ul, li > ol { margin-top: 0.3em; margin-bottom: 0.3em; }
-  a { color: #0b5f5b; text-decoration: underline; text-underline-offset: 2px; }
-  a:hover { color: #10302f; }
+  a { color: #067a57; text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: #16161a; }
+  strong { font-weight: 600; color: #16161a; }
   blockquote {
     margin: 20px 0;
     padding: 4px 0 4px 20px;
-    border-left: 3px solid #c5d4d1;
-    color: #33504e;
+    border-left: 2px solid #d9d9e0;
+    color: #55555f;
     font-style: italic;
   }
   blockquote p:last-child { margin-bottom: 0; }
   code {
-    background: #eff4f3;
-    padding: 0.1em 0.35em;
-    border-radius: 4px;
-    font-size: 0.9em;
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #f5f5f7;
+    padding: 0.12em 0.38em;
+    border-radius: 5px;
+    font-size: 0.88em;
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   pre {
-    background: #f0f4f3;
-    color: #10302f;
-    padding: 14px 16px;
-    border: 1px solid #c5d4d1;
-    border-radius: 8px;
+    background: #f5f5f7;
+    color: #16161a;
+    padding: 16px 18px;
+    border-radius: 12px;
     overflow-x: auto;
     margin: 16px 0;
   }
@@ -194,11 +194,11 @@ export function buildPreviewSrcDoc(sanitizedHtml: string, sharedCss: string): st
     padding: 0;
     color: inherit;
   }
-  img { max-width: 100%; height: auto; border-radius: 6px; }
-  hr { border: 0; border-top: 1px solid #c5d4d1; margin: 24px 0; }
+  img { max-width: 100%; height: auto; border-radius: 8px; }
+  hr { border: 0; border-top: 1px solid #e6e6eb; margin: 24px 0; }
   figure { margin: 20px 0; }
-  figcaption { font-size: 14px; color: #4a6361; margin-top: 6px; }
-  .empty-note { color: #5a706e; font-style: italic; }
+  figcaption { font-size: 14px; color: #62626c; margin-top: 6px; }
+  .empty-note { color: #62626c; font-style: italic; }
 
   /* Shared reusable WordPress table CSS */
   ${sharedCss}

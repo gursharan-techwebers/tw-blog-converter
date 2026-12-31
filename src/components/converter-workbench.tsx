@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { ConversionPreview } from "@/components/conversion-preview";
-import { ConversionSettings } from "@/components/conversion-settings";
+import {
+  ConversionSettings,
+  H1Segmented,
+} from "@/components/conversion-settings";
 import { ConversionWarnings } from "@/components/conversion-warnings";
 import { CssOutput } from "@/components/css-output";
 import { HtmlInput } from "@/components/html-input";
@@ -46,6 +49,7 @@ export function ConverterWorkbench() {
   const [viewport, setViewport] = React.useState<PreviewViewport>("desktop");
   const [copied, setCopied] = React.useState<"" | "html" | "css">("");
   const [copyMessage, setCopyMessage] = React.useState("");
+  const emptyTextareaRef = React.useRef<HTMLTextAreaElement>(null);
   const timerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -83,8 +87,16 @@ export function ConverterWorkbench() {
     }
   };
 
-  const handleLoadSampleInEditor = () => {
-    setSourceHtml(SAMPLE_NEURONWRITER_HTML);
+  const handlePasteEmpty = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setSourceHtml(text);
+        emptyTextareaRef.current?.focus();
+      }
+    } catch {
+      emptyTextareaRef.current?.focus();
+    }
   };
 
   const handleTrySample = () => {
@@ -124,207 +136,233 @@ export function ConverterWorkbench() {
 
   const isEditing = mode === "edit";
   const isStale = Boolean(result && isEditing);
+  const hasSource = Boolean(sourceHtml.trim());
 
   return (
-    <div className="min-h-screen box-border bg-[#E6EDEB] font-sans text-[15px] leading-[1.45] text-[#10302F]">
-      {/* Deep Teal Header */}
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-[#0E3B3A] px-6 py-3.5 text-white">
-        <div className="flex items-center gap-3">
+    <div className="app-shell flex flex-col bg-white font-sans text-[14px] leading-[1.5] text-[#16161A]">
+      {/* Minimal Header */}
+      <header className="box-border flex min-h-[64px] flex-none items-center justify-between gap-3 border-b border-[#E6E6EB] px-[clamp(14px,1.6vw,24px)] py-2">
+        <div className="flex items-center gap-2.5">
           <svg
-            width="36"
-            height="36"
-            viewBox="0 0 36 36"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
             aria-hidden="true"
             className="shrink-0"
           >
-            <rect width="36" height="36" rx="8" fill="#F6B73C" />
+            <rect width="28" height="28" rx="7" fill="#16161A" />
             <path
-              d="M13 10 L6.5 18 L13 26 M23 10 L29.5 18 L23 26"
+              d="M10 8.5 L5 14 L10 19.5 M18 8.5 L23 14 L18 19.5"
               fill="none"
-              stroke="#0E3B3A"
-              strokeWidth="3"
+              stroke="#FFFFFF"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <path
-              d="M14.5 18 H21.5"
-              stroke="#0E3B3A"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
+            <circle cx="14" cy="14" r="2" fill="#3DDC97" />
           </svg>
-          <div>
-            <h1 className="m-0 text-[19px] font-bold leading-[1.2] tracking-[-0.01em] text-white">
-              Neuron to WP
-            </h1>
-            <p className="m-0 mt-0.5 text-[14px] text-[#BFD6D3]">
-              Clean NeuronWriter HTML for WordPress
-            </p>
-          </div>
+          <h1 className="m-0 whitespace-nowrap text-[16px] font-semibold tracking-[-0.015em] text-[#16161A]">
+            Neuron to WP
+          </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-          <p className="m-0 flex items-center gap-2 text-[14px] text-[#D6E6E3]">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="7" width="10" height="7" rx="1.5" />
-              <path d="M5 7 V5 a3 3 0 0 1 6 0 V7" />
-            </svg>
-            Your content stays in this browser
+        <div className="flex items-center gap-2">
+          <p className="desktop-only m-0 mr-3 text-[#62626C]">
+            Runs in your browser. Nothing is uploaded.
           </p>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="min-h-[44px] cursor-pointer rounded-lg border border-[#6F9793] bg-transparent px-4 font-semibold text-white transition-colors hover:bg-white/10"
-          >
-            Start over
-          </button>
+          {result && (
+            <>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="ghost-btn min-h-[44px] whitespace-nowrap rounded-[10px] border-0 bg-transparent px-2.5 font-medium text-[#16161A]"
+              >
+                Start over
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopy(result.outputHtml, "html")}
+                className="ink-btn min-h-[44px] min-w-[108px] whitespace-nowrap rounded-[10px] border-0 bg-[#16161A] px-3.5 font-medium text-white"
+              >
+                {copied === "html" ? "HTML copied" : "Copy HTML"}
+              </button>
+            </>
+          )}
         </div>
       </header>
 
-      {/* Main Two-Column Workbench */}
-      <main className="mx-auto box-border flex max-w-[1720px] flex-wrap items-start gap-5 px-[clamp(12px,1.7vw,24px)] pb-8 pt-5">
-        {/* Source Panel */}
-        <section
-          aria-label="Source"
-          className="min-w-0 flex-[1_1_340px] overflow-hidden rounded-[10px] border border-[#C5D4D1] bg-white"
-        >
-          <HtmlInput
-            sourceHtml={sourceHtml}
-            convertedSourceHtml={convertedSourceHtml}
-            mode={mode}
-            firstH1Mode={options.firstH1Mode}
-            onChange={setSourceHtml}
-            onLoadSample={handleLoadSampleInEditor}
-            onEdit={() => setMode("edit")}
-            onShortcutConvert={handleConvert}
-          />
-          <ConversionSettings
-            options={options}
-            onChange={handleOptionsChange}
-            editing={isEditing}
-            hasSource={Boolean(sourceHtml.trim())}
-            sourceLength={sourceHtml.length}
-            onConvert={handleConvert}
-          />
-        </section>
+      {/* Empty State: Centered Composer */}
+      {!result ? (
+        <main className="box-border flex flex-1 flex-col items-center bg-[#FAFAFB] px-4 pb-10 pt-[clamp(40px,8vh,88px)]">
+          <h2 className="m-0 text-balance text-center text-[clamp(34px,4vw,54px)] font-semibold leading-[1.04] tracking-[-0.045em] text-[#16161A]">
+            Paste messy HTML. Copy clean HTML.
+          </h2>
+          <p className="mt-[18px] max-w-[54ch] text-balance text-center text-[17px] text-[#55555F]">
+            Removes what NeuronWriter leaves behind. Keeps every word, link,
+            list and table, ready for WordPress.
+          </p>
 
-        {/* Result Panel */}
-        <section
-          aria-label="Result"
-          className="min-w-[min(100%,320px)] flex-[1.75_1_480px] overflow-hidden rounded-[10px] border border-[#C5D4D1] bg-white"
-        >
-          {!result ? (
-            <div className="box-border flex min-h-[780px] flex-col justify-center gap-7 p-[clamp(24px,5vw,72px)]">
-              <h2 className="m-0 max-w-[18ch] text-[clamp(30px,3.4vw,46px)] font-bold leading-[1.08] tracking-[-0.025em] text-[#10302F]">
-                Your article comes out clean and intact
-              </h2>
-
-              <div className="max-w-[660px] overflow-hidden rounded-[10px] border border-[#C5D4D1] font-mono text-[14px] leading-[1.8] [overflow-wrap:anywhere]">
-                <div className="bg-white px-5 py-4">
-                  &lt;p
-                  <s className="bg-[#FBE6DA] text-[#8A3410]">
-                    {" "}
-                    data-pm-slice=&quot;1 1&quot;
-                  </s>
-                  &gt;
-                  <s className="bg-[#FBE6DA] text-[#8A3410]">
-                    &lt;span style=&quot;color:#222&quot;&gt;
-                  </s>
-                  Sensitivity finds true positives.
-                  <s className="bg-[#FBE6DA] text-[#8A3410]">&lt;/span&gt;</s>
-                  &lt;/p&gt;
-                </div>
-                <div className="border-t border-[#C5D4D1] bg-[#E3F1EC] px-5 py-4">
-                  &lt;p&gt;Sensitivity finds true positives.&lt;/p&gt;
-                </div>
+          <div className="composer-box mt-9 w-full max-w-[820px] overflow-hidden rounded-[18px] border border-[#D9D9E0] bg-white shadow-[0_24px_60px_-28px_rgba(22,22,26,0.22)]">
+            <textarea
+              ref={emptyTextareaRef}
+              aria-label="NeuronWriter HTML"
+              value={sourceHtml}
+              onChange={(e) => setSourceHtml(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  handleConvert();
+                }
+              }}
+              spellCheck={false}
+              placeholder="Paste your NeuronWriter export here"
+              className="code-text box-border block h-[250px] w-full resize-none border-0 bg-transparent px-6 py-[22px] text-[#16161A]"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5">
+              <div className="pl-3.5">
+                <H1Segmented
+                  labelId="h1-composer-label"
+                  value={options.firstH1Mode}
+                  onChange={(firstH1Mode) =>
+                    setOptions({ ...options, firstH1Mode })
+                  }
+                  trackColor="#F0F0F3"
+                />
               </div>
 
-              <p className="m-0 max-w-[58ch] text-[17px] leading-[1.55] text-[#33504E]">
-                Editor leftovers go. Your words, links, lists and tables stay in
-                the same order. You will see every removal here before you copy
-                anything.
-              </p>
-
-              <div>
+              <div className="ml-auto flex gap-1.5">
                 <button
                   type="button"
-                  onClick={handleTrySample}
-                  className="min-h-[48px] cursor-pointer rounded-lg border border-[#0E3B3A] bg-white px-5 text-[16px] font-semibold text-[#10302F] transition-colors hover:bg-[#EFF4F3]"
+                  onClick={handlePasteEmpty}
+                  className="ghost-btn min-h-[44px] rounded-[10px] border-0 bg-transparent px-4 font-medium text-[#16161A]"
                 >
-                  Try it with a sample article
+                  Paste
                 </button>
+                {hasSource ? (
+                  <button
+                    type="button"
+                    onClick={handleConvert}
+                    className="ink-btn min-h-[44px] rounded-[10px] border-0 bg-[#16161A] px-[22px] font-medium text-white"
+                  >
+                    Convert
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="min-h-[44px] cursor-default rounded-[10px] border-0 bg-[#E9E9ED] px-[22px] font-medium text-[#5C5C66]"
+                  >
+                    Convert
+                  </button>
+                )}
               </div>
             </div>
-          ) : (
-            <>
-              <PreviewToolbar
-                activeTab={activeTab}
-                onTabChange={(tab) => {
-                  setActiveTab(tab);
-                  setCopyMessage("");
-                }}
-                copiedHtml={copied === "html"}
-                onCopyHtml={() => handleCopy(result.outputHtml, "html")}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleTrySample}
+            className="ghost-btn mt-3.5 min-h-[44px] rounded-[10px] border-0 bg-transparent px-4 font-medium text-[#067A57]"
+          >
+            Try a sample article
+          </button>
+
+          <div className="code-text mt-auto flex flex-wrap items-center justify-center gap-x-[18px] gap-y-2 pt-7">
+            <span className="text-[#9A4A5C]">
+              <s>&lt;p data-pm-slice=&quot;1&quot;&gt;&lt;span style=&quot;color:#222&quot;&gt;</s>
+              <span className="text-[#16161A]">Hello</span>
+              <s>&lt;/span&gt;</s>
+            </span>
+            <span className="font-sans text-[#62626C]">becomes</span>
+            <span className="rounded-[8px] bg-[#E2F6EC] px-2.5 py-[3px] text-[#16161A]">
+              <span className="text-[#067A57]">&lt;p&gt;</span>Hello
+              <span className="text-[#067A57]">&lt;/p&gt;</span>
+            </span>
+          </div>
+        </main>
+      ) : (
+        /* Converted State: Full-Height Split Workbench */
+        <main className="app-panes">
+          {/* Source Pane */}
+          <section
+            aria-label="Source"
+            className="source-pane flex min-h-0 min-w-0 flex-col border-r border-[#E6E6EB] bg-[#FAFAFB]"
+          >
+            <HtmlInput
+              sourceHtml={sourceHtml}
+              convertedSourceHtml={convertedSourceHtml}
+              mode={mode}
+              firstH1Mode={options.firstH1Mode}
+              onChange={setSourceHtml}
+              onEdit={() => setMode("edit")}
+              onConvert={handleConvert}
+            />
+            <ConversionSettings
+              options={options}
+              onChange={handleOptionsChange}
+            />
+          </section>
+
+          {/* Result Pane */}
+          <section
+            aria-label="Result"
+            className="result-pane flex min-h-0 min-w-0 flex-col bg-white"
+          >
+            <PreviewToolbar
+              activeTab={activeTab}
+              onTabChange={(tab) => {
+                setActiveTab(tab);
+                setCopyMessage("");
+              }}
+              viewport={viewport}
+              onViewportChange={setViewport}
+            />
+
+            {isStale && (
+              <p
+                role="status"
+                className="m-0 flex-none bg-[#FFF6DF] px-6 py-[9px] text-[#6B4700]"
+              >
+                Convert again to update this result.
+              </p>
+            )}
+
+            {copyMessage && (
+              <p
+                role="status"
+                className="m-0 flex-none bg-[#FFF6DF] px-6 py-[9px] text-[#6B4700]"
+              >
+                {copyMessage}
+              </p>
+            )}
+
+            {activeTab === "preview" && (
+              <ConversionPreview
+                previewHtml={result.previewHtml}
+                sharedCss={result.sharedCss}
+                viewport={viewport}
               />
+            )}
 
-              {isStale && (
-                <p
-                  role="status"
-                  className="m-0 bg-[#FFF0CF] px-[18px] py-2.5 text-[14px] text-[#10302F]"
-                >
-                  You are editing the source. Convert again to update this
-                  result.
-                </p>
-              )}
+            {activeTab === "html" && <HtmlOutput html={result.outputHtml} />}
 
-              {copyMessage && (
-                <p
-                  role="status"
-                  className="m-0 bg-[#E3F1EC] px-[18px] py-2.5 text-[14px] text-[#10302F]"
-                >
-                  {copyMessage}
-                </p>
-              )}
-
-              {activeTab === "preview" && (
-                <ConversionPreview
-                  previewHtml={result.previewHtml}
-                  sharedCss={result.sharedCss}
-                  viewport={viewport}
-                  onViewportChange={setViewport}
-                />
-              )}
-
-              {activeTab === "html" && <HtmlOutput html={result.outputHtml} />}
-
-              {activeTab === "css" && (
-                <CssOutput
-                  css={result.sharedCss ?? preset.sharedCss}
-                  copied={copied === "css"}
-                  onCopy={() =>
-                    handleCopy(result.sharedCss ?? preset.sharedCss, "css")
-                  }
-                />
-              )}
-
-              <ConversionWarnings
-                warnings={result.warnings}
-                stats={result.stats}
+            {activeTab === "css" && (
+              <CssOutput
+                css={result.sharedCss ?? preset.sharedCss}
+                copied={copied === "css"}
+                onCopy={() =>
+                  handleCopy(result.sharedCss ?? preset.sharedCss, "css")
+                }
               />
-            </>
-          )}
-        </section>
-      </main>
+            )}
+
+            <ConversionWarnings
+              warnings={result.warnings}
+              stats={result.stats}
+            />
+          </section>
+        </main>
+      )}
     </div>
   );
 }

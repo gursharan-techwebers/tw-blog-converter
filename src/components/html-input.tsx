@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { markSourceHtml } from "@/lib/source-marker";
-import { formatNumber } from "@/lib/utils";
 import type { FirstH1Mode } from "@/types/conversion";
 
 interface HtmlInputProps {
@@ -11,9 +10,8 @@ interface HtmlInputProps {
   mode: "edit" | "marked";
   firstH1Mode: FirstH1Mode;
   onChange: (value: string) => void;
-  onLoadSample: () => void;
   onEdit: () => void;
-  onShortcutConvert: () => void;
+  onConvert: () => void;
 }
 
 export function HtmlInput({
@@ -22,12 +20,9 @@ export function HtmlInput({
   mode,
   firstH1Mode,
   onChange,
-  onLoadSample,
   onEdit,
-  onShortcutConvert,
+  onConvert,
 }: HtmlInputProps) {
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-
   const diff = React.useMemo(
     () =>
       mode === "marked" && convertedSourceHtml
@@ -36,118 +31,86 @@ export function HtmlInput({
     [mode, convertedSourceHtml, firstH1Mode]
   );
 
-  const handlePaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) {
-        onChange(text);
-        textareaRef.current?.focus();
-      }
-    } catch {
-      textareaRef.current?.focus();
-    }
-  };
+  const removedPct =
+    diff && diff.totalChars > 0
+      ? Math.round((100 * diff.removedChars) / diff.totalChars)
+      : 0;
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
-      onShortcutConvert();
+      onConvert();
     }
   };
 
   return (
-    <div>
-      <div className="box-border flex min-h-[64px] flex-wrap items-center justify-between gap-2 py-2.5 pl-[18px] pr-3">
-        <h2 className="m-0 text-[17px] font-bold text-[#10302F]">
-          NeuronWriter HTML
+    <>
+      <div className="box-border flex min-h-[60px] flex-none items-center justify-between gap-2.5 py-2 pl-[clamp(14px,1.6vw,24px)] pr-2">
+        <h2 className="m-0 text-[14px] font-semibold text-[#16161A]">
+          Source
+          {mode === "marked" && diff && (
+            <span className="ml-1.5 font-normal text-[#62626C]">
+              {removedPct}% removed
+            </span>
+          )}
         </h2>
 
-        {mode === "edit" ? (
-          <div className="flex gap-1">
-            <button
-              type="button"
-              onClick={onLoadSample}
-              className="min-h-[44px] cursor-pointer rounded-lg border-0 bg-transparent px-3 font-semibold text-[#0B5F5B] transition-colors hover:bg-[#EFF4F3] hover:text-[#10302F]"
-            >
-              Use a sample
-            </button>
-            <button
-              type="button"
-              onClick={handlePaste}
-              className="min-h-[44px] cursor-pointer rounded-lg border border-[#9DB5B1] bg-white px-4 font-semibold text-[#10302F] transition-colors hover:bg-[#EFF4F3]"
-            >
-              Paste
-            </button>
-          </div>
-        ) : (
+        {mode === "marked" ? (
           <button
             type="button"
             onClick={onEdit}
-            className="min-h-[44px] cursor-pointer rounded-lg border border-[#9DB5B1] bg-white px-4 font-semibold text-[#10302F] transition-colors hover:bg-[#EFF4F3]"
+            className="ghost-btn min-h-[44px] rounded-[10px] border-0 bg-transparent px-3.5 font-medium text-[#16161A]"
           >
-            Edit source
+            Edit
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onConvert}
+            disabled={!sourceHtml.trim()}
+            className="ink-btn min-h-[44px] rounded-[10px] border-0 bg-[#16161A] px-[18px] font-medium text-white disabled:cursor-default disabled:bg-[#E9E9ED] disabled:text-[#5C5C66]"
+          >
+            Convert
           </button>
         )}
       </div>
 
       {mode === "marked" && diff ? (
-        <>
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 bg-[#FBE6DA] px-[18px] py-[9px] text-[14px] text-[#7C2F0E]">
-            <span>
-              <s className="font-mono text-[13px]">Struck through</s> was removed
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Source with removed markup struck through"
+          className="pane-scroll code-text px-[clamp(14px,1.6vw,24px)] pb-6 pt-1.5"
+        >
+          {diff.tokens.map((token, idx) => (
+            <span
+              key={idx}
+              style={{
+                color: token.removed
+                  ? "#9A4A5C"
+                  : token.isTag
+                    ? "#067A57"
+                    : "#16161A",
+                textDecoration: token.removed ? "line-through" : "none",
+              }}
+            >
+              {token.text}
             </span>
-            <span>
-              {formatNumber(diff.removedChars)} of {formatNumber(diff.totalChars)}{" "}
-              characters
-            </span>
-          </div>
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Source with removed markup struck through"
-            className="box-border h-[440px] overflow-auto whitespace-pre-wrap break-words bg-white px-[18px] py-4 font-mono text-[13px] leading-[1.75] [overflow-wrap:anywhere]"
-          >
-            {diff.tokens.map((token, idx) => (
-              <span
-                key={idx}
-                style={{
-                  color: token.removed
-                    ? "#8A3410"
-                    : token.isTag
-                      ? "#0B5F5B"
-                      : "#10302F",
-                  background:
-                    token.removed && token.text.trim()
-                      ? "#FBE6DA"
-                      : "transparent",
-                  textDecoration: token.removed ? "line-through" : "none",
-                }}
-              >
-                {token.text}
-              </span>
-            ))}
-          </div>
-        </>
+          ))}
+        </div>
       ) : (
-        <>
-          <label
-            htmlFor="source-html-input"
-            className="block bg-[#EFF4F3] px-[18px] py-[9px] text-[14px] text-[#3F5856]"
-          >
-            Paste the whole export, tables and all
-          </label>
+        <div className="pane-scroll edit-box mx-2.5 mb-2.5 overflow-hidden rounded-[12px] border border-[#D9D9E0] bg-white">
           <textarea
-            ref={textareaRef}
-            id="source-html-input"
+            aria-label="NeuronWriter HTML"
             value={sourceHtml}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
             spellCheck={false}
-            placeholder={'<div data-pm-slice="1 1 []">…'}
-            className="block h-[440px] w-full resize-none border-0 bg-white px-[18px] py-4 font-mono text-[13px] leading-[1.75] text-[#10302F] focus-visible:outline-offset-[-3px]"
+            placeholder="Paste your NeuronWriter export here"
+            className="code-text box-border block h-full min-h-[260px] w-full resize-none border-0 bg-transparent p-3.5 text-[#16161A]"
           />
-        </>
+        </div>
       )}
-    </div>
+    </>
   );
 }

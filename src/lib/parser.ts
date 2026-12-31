@@ -3,7 +3,6 @@ import type { ConversionWarning } from "@/types/conversion";
 export interface ParseResult {
   fragment: DocumentFragment;
   detectedIssues: ConversionWarning[];
-  hadFullDocument: boolean;
 }
 
 const MALFORMED_PATTERNS: Array<{ regex: RegExp; message: string }> = [
@@ -29,7 +28,6 @@ export function parseHtmlToFragment(rawHtml: string): ParseResult {
     return {
       fragment: document.createDocumentFragment(),
       detectedIssues,
-      hadFullDocument: false,
     };
   }
 
@@ -44,7 +42,6 @@ export function parseHtmlToFragment(rawHtml: string): ParseResult {
     }
   }
 
-  const hadFullDocument = /<html\b|<body\b|<head\b/i.test(trimmed);
   const parser = new DOMParser();
   const doc = parser.parseFromString(trimmed, "text/html");
 
@@ -57,6 +54,5 @@ export function parseHtmlToFragment(rawHtml: string): ParseResult {
   return {
     fragment,
     detectedIssues,
-    hadFullDocument,
   };
 }
